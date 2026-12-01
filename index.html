@@ -52,9 +52,17 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; display: flex; flex-direction: column; border-top: 3px solid var(--accent); transition: transform .15s, border-color .15s; }
   .card:hover { transform: translateY(-3px); border-color: var(--accent); }
-  .card .status { font-family: var(--mono); font-size: 12px; color: var(--accent); }
-  .card h3 { font-size: 19px; margin: 6px 0 10px; }
-  .card p { color: var(--muted); font-size: 15px; flex: 1; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card .num { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: .08em; }
+  .card h3 { font-size: 20px; margin: 6px 0 10px; }
+  .card p { color: var(--muted); font-size: 15px; }
+  .subs { list-style: none; margin: 16px 0 0; border-top: 1px dashed var(--line); flex: 1; }
+  .subs li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .subs li a { text-decoration: none; }
+  .subs li a:hover { color: var(--accent); }
+  .subs li a::before { content: "▸ "; color: var(--accent); }
+  .subs .soon { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
   .stack { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 14px; }
   .stack span { font-family: var(--mono); font-size: 11px; color: var(--text); background: #0d1117; border: 1px solid var(--line); padding: 2px 8px; border-radius: 4px; }
   .card a.more { font-family: var(--mono); font-size: 13px; color: var(--accent); text-decoration: none; }
@@ -144,49 +152,64 @@
 
 <script>
   // ====== PROJECTS: edit this list to add or remove projects ======
+  // Each area has sub-projects. Set "link" on a sub-project when its page is ready
+  // (leave it as null to show "coming soon").
   const projects = [
     {
-      title: "48 V three-phase inverter",
-      status: "In progress",
+      title: "Power electronics inverter design",
       color: "var(--a)",
-      description: "Design of a MOSFET-based three-phase inverter for 48 V applications: power stage, gate drivers, current sensing and thermal management.",
-      tech: ["MOSFET", "KiCad", "Gate driver", "Shunt sensing"],
-      link: "#"
+      description: "Hardware design of traction inverters across voltage classes and semiconductor technologies: power stage, gate drive, sensing and thermal design.",
+      subprojects: [
+        { name: "48 V MOSFET inverter", link: null },
+        { name: "High-voltage IGBT inverter", link: null },
+        { name: "800 V SiC inverter for universal use", link: null }
+      ],
+      tech: ["MOSFET", "IGBT", "SiC", "Gate drivers", "PCB design"]
     },
     {
-      title: "FOC for a PMSM",
-      status: "Completed",
+      title: "Application software design",
       color: "var(--b)",
-      description: "Field-oriented control implementation with SVPWM, d-q current loops and an outer speed loop.",
-      tech: ["FOC", "SVPWM", "Embedded C", "STM32"],
-      link: "#"
+      description: "Control software for electric drives and power converters, from motor control to grid-connected and isolated DC-DC topologies.",
+      subprojects: [
+        { name: "Synchronous & asynchronous motor control", link: null },
+        { name: "Interleaved buck DC-DC converter", link: null },
+        { name: "Grid-connected active front end (AC-DC)", link: null },
+        { name: "Dual active bridge DC-DC converter", link: null }
+      ],
+      tech: ["FOC", "SVPWM", "Embedded C", "Grid sync", "Digital control"]
     },
     {
-      title: "Electric machine modelling",
-      status: "Technical notes",
+      title: "Electric machine characterisation",
       color: "var(--c)",
-      description: "Dynamic models of synchronous and induction machines, with simulations and an explanation of the theory behind each one.",
-      tech: ["Simulink", "Park/Clarke", "PMSM", "Induction"],
-      link: "#"
+      description: "Methodology for extracting machine parameters across machine types, plus a software tool that generates control look-up tables based on the chosen optimisation strategy.",
+      subprojects: [
+        { name: "Parameter extraction: ASM, PMSM, SynRM, EESM", link: null },
+        { name: "Look-up table generation software", link: null }
+      ],
+      tech: ["ASM", "PMSM", "SynRM", "EESM", "MTPA / FW", "LUTs"]
     },
     {
       title: "Personal web app",
-      status: "In use",
       color: "var(--b)",
       description: "My own Flask web application for organising day-to-day data and tools. My first web development project.",
-      tech: ["Python", "Flask", "MySQL"],
-      link: "#"
+      subprojects: [
+        { name: "Flask web app", link: null }
+      ],
+      tech: ["Python", "Flask", "MySQL"]
     }
   ];
 
   const grid = document.getElementById("grid");
-  grid.innerHTML = projects.map(p => `
+  grid.innerHTML = projects.map((p, i) => `
     <article class="card" style="--accent:${p.color}">
-      <div class="status">● ${p.status}</div>
+      <div class="num">${String(i + 1).padStart(2, "0")}</div>
       <h3>${p.title}</h3>
       <p>${p.description}</p>
+      <ul class="subs">${p.subprojects.map(s => `
+        <li>${s.link ? `<a href="${s.link}">${s.name}</a>` : `<a>${s.name}</a>`}
+            ${s.link ? "" : `<span class="soon">coming soon</span>`}</li>`).join("")}
+      </ul>
       <div class="stack">${p.tech.map(t => `<span>${t}</span>`).join("")}</div>
-      <a class="more" href="${p.link}">View project →</a>
     </article>`).join("");
 
   // ====== Three-phase waves in the header ======
