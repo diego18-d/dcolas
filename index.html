@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu Nombre · Electrónica de potencia</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #151b23;
+    --line: #2a313c;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --a: #f2a541;   /* fase A */
+    --b: #4fb3bf;   /* fase B */
+    --c: #c77dff;   /* fase C */
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; }
+  a { color: inherit; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav { border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+  .logo { font-family: var(--mono); font-weight: 600; text-decoration: none; }
+  .logo span { color: var(--a); }
+  nav ul { display: flex; gap: 22px; list-style: none; font-size: 14px; }
+  nav ul a { text-decoration: none; color: var(--muted); }
+  nav ul a:hover { color: var(--text); }
+
+  /* Hero */
+  .hero { padding: 72px 0 40px; }
+  .tag { font-family: var(--mono); font-size: 13px; color: var(--b); letter-spacing: .05em; }
+  .hero h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.1; margin: 12px 0 18px; letter-spacing: -0.02em; }
+  .hero p { color: var(--muted); max-width: 620px; font-size: 18px; }
+  .wave { width: 100%; height: 90px; margin-top: 40px; display: block; }
+  .wave path { fill: none; stroke-width: 2; }
+
+  /* Sections */
+  section { padding: 48px 0; border-top: 1px solid var(--line); }
+  h2 { font-family: var(--mono); font-size: 14px; color: var(--muted); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 24px; }
+  h2::before { content: "// "; color: var(--a); }
+
+  .skills { display: flex; flex-wrap: wrap; gap: 10px; }
+  .skill { font-family: var(--mono); font-size: 13px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); }
+
+  /* Projects */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; display: flex; flex-direction: column; border-top: 3px solid var(--accent); transition: transform .15s, border-color .15s; }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .card .status { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .card h3 { font-size: 19px; margin: 6px 0 10px; }
+  .card p { color: var(--muted); font-size: 15px; flex: 1; }
+  .stack { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 14px; }
+  .stack span { font-family: var(--mono); font-size: 11px; color: var(--text); background: #0d1117; border: 1px solid var(--line); padding: 2px 8px; border-radius: 4px; }
+  .card a.more { font-family: var(--mono); font-size: 13px; color: var(--accent); text-decoration: none; }
+  .card a.more:hover { text-decoration: underline; }
+
+  /* Contact */
+  .contact { display: flex; flex-wrap: wrap; gap: 14px; }
+  .contact a { font-family: var(--mono); font-size: 14px; text-decoration: none; padding: 10px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  .contact a:hover { border-color: var(--b); color: var(--b); }
+
+  footer { padding: 32px 0; color: var(--muted); font-size: 13px; font-family: var(--mono); border-top: 1px solid var(--line); }
+
+  @media (max-width: 560px) { nav ul { gap: 14px; } .hero { padding-top: 48px; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#" class="logo">tu<span>_</span>nombre</a>
+    <ul>
+      <li><a href="#sobre-mi">Sobre mí</a></li>
+      <li><a href="#proyectos">Proyectos</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="tag">ELECTRÓNICA DE POTENCIA · CONTROL DE MOTORES</div>
+    <h1>Hola, soy Tu Nombre.<br>Diseño inversores y controlo máquinas eléctricas.</h1>
+    <p>Ingeniero especializado en hardware y software de control para inversores: desde la etapa de potencia con MOSFETs hasta el control vectorial de motores. Aquí recojo mis proyectos personales y lo que voy aprendiendo.</p>
+
+    <!-- Tres fases desfasadas 120° -->
+    <svg class="wave" viewBox="0 0 960 90" preserveAspectRatio="none" aria-hidden="true">
+      <path id="pa" stroke="var(--a)"/>
+      <path id="pb" stroke="var(--b)"/>
+      <path id="pc" stroke="var(--c)"/>
+    </svg>
+  </div>
+</header>
+
+<section id="sobre-mi">
+  <div class="wrap">
+    <h2>Sobre mí</h2>
+    <p style="color:var(--muted);max-width:700px;margin-bottom:24px">
+      Experiencia en el diseño de inversores para automoción, con foco en el control de motores y la teoría de máquinas eléctricas. Me interesa todo el camino: topologías, drivers de puerta, medida de corriente, modelado de la máquina y algoritmos de control.
+    </p>
+    <div class="skills">
+      <span class="skill">Inversores trifásicos</span>
+      <span class="skill">MOSFET / SiC</span>
+      <span class="skill">Gate drivers</span>
+      <span class="skill">FOC</span>
+      <span class="skill">PMSM / IM</span>
+      <span class="skill">Transformada de Park/Clarke</span>
+      <span class="skill">SVPWM</span>
+      <span class="skill">Diseño de PCB</span>
+      <span class="skill">C embebido</span>
+      <span class="skill">MATLAB / Simulink</span>
+      <span class="skill">Python</span>
+    </div>
+  </div>
+</section>
+
+<section id="proyectos">
+  <div class="wrap">
+    <h2>Proyectos</h2>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section id="contacto">
+  <div class="wrap">
+    <h2>Contacto</h2>
+    <div class="contact">
+      <a href="mailto:tu@email.com">✉ tu@email.com</a>
+      <a href="https://github.com/tuusuario" target="_blank">GitHub</a>
+      <a href="https://linkedin.com/in/tuusuario" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© 2026 Tu Nombre · Hecho con HTML estático y alojado en GitHub Pages</div>
+</footer>
+
+<script>
+  // ====== PROYECTOS: edita esta lista para añadir o quitar ======
+  const proyectos = [
+    {
+      titulo: "Inversor trifásico 48 V",
+      estado: "En desarrollo",
+      color: "var(--a)",
+      descripcion: "Diseño de un inversor trifásico con MOSFETs para aplicaciones de 48 V: etapa de potencia, drivers de puerta, medida de corriente y gestión térmica.",
+      tecnologias: ["MOSFET", "KiCad", "Gate driver", "Shunt sensing"],
+      enlace: "#"
+    },
+    {
+      titulo: "Control FOC de un PMSM",
+      estado: "Completado",
+      color: "var(--b)",
+      descripcion: "Implementación de control vectorial orientado al campo con SVPWM, lazos de corriente en ejes d-q y lazo de velocidad.",
+      tecnologias: ["FOC", "SVPWM", "C embebido", "STM32"],
+      enlace: "#"
+    },
+    {
+      titulo: "Modelado de máquinas eléctricas",
+      estado: "Notas técnicas",
+      color: "var(--c)",
+      descripcion: "Modelos dinámicos de máquinas síncronas y de inducción, con simulación y explicación de la teoría detrás de cada uno.",
+      tecnologias: ["Simulink", "Park/Clarke", "PMSM", "Inducción"],
+      enlace: "#"
+    },
+    {
+      titulo: "Web app personal",
+      estado: "En uso",
+      color: "var(--b)",
+      descripcion: "Aplicación web propia en Flask para organizar datos y herramientas del día a día. Mi primer proyecto de desarrollo web.",
+      tecnologias: ["Python", "Flask", "MySQL"],
+      enlace: "#"
+    }
+  ];
+
+  const grid = document.getElementById("grid");
+  grid.innerHTML = proyectos.map(p => `
+    <article class="card" style="--accent:${p.color}">
+      <div class="status">● ${p.estado}</div>
+      <h3>${p.titulo}</h3>
+      <p>${p.descripcion}</p>
+      <div class="stack">${p.tecnologias.map(t => `<span>${t}</span>`).join("")}</div>
+      <a class="more" href="${p.enlace}">Ver proyecto →</a>
+    </article>`).join("");
+
+  // ====== Ondas trifásicas del encabezado ======
+  function onda(fase) {
+    let d = "";
+    for (let x = 0; x <= 960; x += 4) {
+      const y = 45 + 32 * Math.sin((x / 960) * 4 * Math.PI + fase);
+      d += (x === 0 ? "M" : "L") + x + " " + y.toFixed(1) + " ";
+    }
+    return d;
+  }
+  document.getElementById("pa").setAttribute("d", onda(0));
+  document.getElementById("pb").setAttribute("d", onda(-2 * Math.PI / 3));
+  document.getElementById("pc").setAttribute("d", onda(2 * Math.PI / 3));
+</script>
+</body>
+</html>
