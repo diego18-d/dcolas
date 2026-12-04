@@ -4,79 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>&lt;name&gt; · Power Electronics</title>
-<style>
-  :root {
-    --bg: #0d1117;
-    --panel: #151b23;
-    --line: #2a313c;
-    --text: #e6edf3;
-    --muted: #8b949e;
-    --a: #f2a541;   /* phase A */
-    --b: #4fb3bf;   /* phase B */
-    --c: #c77dff;   /* phase C */
-    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; }
-  a { color: inherit; }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
-
-  /* Nav */
-  nav { border-bottom: 1px solid var(--line); }
-  nav .wrap { display: flex; justify-content: space-between; align-items: center; height: 60px; }
-  .logo { font-family: var(--mono); font-weight: 600; text-decoration: none; }
-  .logo span { color: var(--a); }
-  nav ul { display: flex; gap: 22px; list-style: none; font-size: 14px; }
-  nav ul a { text-decoration: none; color: var(--muted); }
-  nav ul a:hover { color: var(--text); }
-
-  /* Hero */
-  .hero { padding: 72px 0 40px; }
-  .tag { font-family: var(--mono); font-size: 13px; color: var(--b); letter-spacing: .05em; }
-  .hero h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.1; margin: 12px 0 18px; letter-spacing: -0.02em; }
-  .hero p { color: var(--muted); max-width: 620px; font-size: 18px; }
-  .wave { width: 100%; height: 90px; margin-top: 40px; display: block; }
-  .wave path { fill: none; stroke-width: 2; }
-
-  /* Sections */
-  section { padding: 48px 0; border-top: 1px solid var(--line); }
-  h2 { font-family: var(--mono); font-size: 14px; color: var(--muted); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 24px; }
-  h2::before { content: "// "; color: var(--a); }
-
-  .skills { display: flex; flex-wrap: wrap; gap: 10px; }
-  .skill { font-family: var(--mono); font-size: 13px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); }
-
-  /* Projects */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; display: flex; flex-direction: column; border-top: 3px solid var(--accent); transition: transform .15s, border-color .15s; }
-  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
-  .grid { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
-  .card .num { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: .08em; }
-  .card h3 { font-size: 20px; margin: 6px 0 10px; }
-  .card p { color: var(--muted); font-size: 15px; }
-  .subs { list-style: none; margin: 16px 0 0; border-top: 1px dashed var(--line); flex: 1; }
-  .subs li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
-  .subs li a { text-decoration: none; }
-  .subs li a:hover { color: var(--accent); }
-  .subs li a::before { content: "▸ "; color: var(--accent); }
-  .subs .soon { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
-  .stack { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 14px; }
-  .stack span { font-family: var(--mono); font-size: 11px; color: var(--text); background: #0d1117; border: 1px solid var(--line); padding: 2px 8px; border-radius: 4px; }
-  .card a.more { font-family: var(--mono); font-size: 13px; color: var(--accent); text-decoration: none; }
-  .card a.more:hover { text-decoration: underline; }
-
-  /* Contact */
-  .contact { display: flex; flex-wrap: wrap; gap: 14px; }
-  .contact a { font-family: var(--mono); font-size: 14px; text-decoration: none; padding: 10px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
-  .contact a:hover { border-color: var(--b); color: var(--b); }
-
-  footer { padding: 32px 0; color: var(--muted); font-size: 13px; font-family: var(--mono); border-top: 1px solid var(--line); }
-
-  @media (max-width: 560px) { nav ul { gap: 14px; } .hero { padding-top: 48px; } }
-</style>
+<script>(function(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}if(!t&&/^theme=(light|dark)$/.test(window.name))t=window.name.slice(6);if(t==="light")document.documentElement.setAttribute("data-theme","light")})()</script>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
@@ -84,7 +13,11 @@
   <div class="wrap">
     <a href="#" class="logo"><span>&lt;</span>name<span>&gt;</span></a>
     <ul>
-      <li><a href="#projects">Projects</a></li>
+      <li class="dropdown" id="proj-dd">
+        <a href="#projects">Projects</a>
+        <button type="button" aria-label="Show projects" aria-expanded="false">▼</button>
+        <div class="menu"><ul id="proj-menu"></ul></div>
+      </li>
       <li><a href="#about">About</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
@@ -93,16 +26,24 @@
 
 <header class="hero">
   <div class="wrap">
-    <div class="tag">POWER ELECTRONICS · MOTOR CONTROL</div>
-    <h1>Hi, I'm &lt;name&gt;.<br>I design inverters and control electric machines.</h1>
-    <p>Engineer specialised in inverter hardware and control software: from the MOSFET power stage to field-oriented motor control. This is where I collect my personal projects and what I learn along the way.</p>
+    <div class="hero-grid">
+      <div class="photo">
+        <!-- Replace the placeholder: save your photo as profile.jpg next to index.html and use src="profile.jpg" -->
+        <img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 300'%3E%3Crect width='240' height='300' fill='%231a212b'/%3E%3Ccircle cx='120' cy='118' r='48' fill='%232f3845'/%3E%3Cpath d='M30 300c4-62 44-98 90-98s86 36 90 98z' fill='%232f3845'/%3E%3C/svg%3E" alt="Portrait of &lt;name&gt;">
+      </div>
+      <div>
+        <div class="tag">POWER ELECTRONICS · MOTOR CONTROL</div>
+        <h1>&lt;name&gt;</h1>
+        <div class="role">Power Electronics &amp; Motor Control Engineer</div>
+        <p class="lead">I design traction inverter hardware and the control software that runs on it, from the power stage to field-oriented control, grid-connected converters and electric machine characterisation.</p>
+      </div>
+    </div>
 
-    <!-- Three phases, 120° apart -->
-    <svg class="wave" viewBox="0 0 960 90" preserveAspectRatio="none" aria-hidden="true">
-      <path id="pa" stroke="var(--a)"/>
-      <path id="pb" stroke="var(--b)"/>
-      <path id="pc" stroke="var(--c)"/>
-    </svg>
+    <div class="facts">
+      <div class="fact"><strong>48 V – 800 V</strong><span>Inverter platforms</span></div>
+      <div class="fact"><strong>MOSFET · IGBT · SiC</strong><span>Semiconductor technologies</span></div>
+      <div class="fact"><strong>ASM · PMSM · SynRM · EESM</strong><span>Machine types characterised</span></div>
+    </div>
   </div>
 </header>
 
@@ -150,59 +91,12 @@
   <div class="wrap">© 2026 &lt;name&gt; · Static HTML hosted on GitHub Pages</div>
 </footer>
 
+<script src="projects.js"></script>
 <script>
-  // ====== PROJECTS: edit this list to add or remove projects ======
-  // Each area has sub-projects. Set "link" on a sub-project when its page is ready
-  // (leave it as null to show "coming soon").
-  const projects = [
-    {
-      title: "Power electronics inverter design",
-      color: "var(--a)",
-      description: "Hardware design of traction inverters across voltage classes and semiconductor technologies: power stage, gate drive, sensing and thermal design.",
-      subprojects: [
-        { name: "48 V MOSFET inverter", link: null },
-        { name: "High-voltage IGBT inverter", link: null },
-        { name: "800 V SiC inverter for universal use", link: null }
-      ],
-      tech: ["MOSFET", "IGBT", "SiC", "Gate drivers", "PCB design"]
-    },
-    {
-      title: "Application software design",
-      color: "var(--b)",
-      description: "Control software for electric drives and power converters, from motor control to grid-connected and isolated DC-DC topologies.",
-      subprojects: [
-        { name: "Synchronous & asynchronous motor control", link: null },
-        { name: "Interleaved buck DC-DC converter", link: null },
-        { name: "Grid-connected active front end (AC-DC)", link: null },
-        { name: "Dual active bridge DC-DC converter", link: null }
-      ],
-      tech: ["FOC", "SVPWM", "Embedded C", "Grid sync", "Digital control"]
-    },
-    {
-      title: "Electric machine characterisation",
-      color: "var(--c)",
-      description: "Methodology for extracting machine parameters across machine types, plus a software tool that generates control look-up tables based on the chosen optimisation strategy.",
-      subprojects: [
-        { name: "Parameter extraction: ASM, PMSM, SynRM, EESM", link: null },
-        { name: "Look-up table generation software", link: null }
-      ],
-      tech: ["ASM", "PMSM", "SynRM", "EESM", "MTPA / FW", "LUTs"]
-    },
-    {
-      title: "Personal web app",
-      color: "var(--b)",
-      description: "My own Flask web application for organising day-to-day data and tools. My first web development project.",
-      subprojects: [
-        { name: "Flask web app", link: null }
-      ],
-      tech: ["Python", "Flask", "MySQL"]
-    }
-  ];
-
   const grid = document.getElementById("grid");
   grid.innerHTML = projects.map((p, i) => `
-    <article class="card" style="--accent:${p.color}">
-      <div class="num">${String(i + 1).padStart(2, "0")}</div>
+    <article class="card${p.featured ? " featured" : ""}" id="project-${i + 1}" style="--accent:${p.color}">
+      <div class="num">${String(i + 1).padStart(2, "0")}${p.featured ? " · FEATURED" : ""}</div>
       <h3>${p.title}</h3>
       <p>${p.description}</p>
       <ul class="subs">${p.subprojects.map(s => `
@@ -210,20 +104,9 @@
             ${s.link ? "" : `<span class="soon">coming soon</span>`}</li>`).join("")}
       </ul>
       <div class="stack">${p.tech.map(t => `<span>${t}</span>`).join("")}</div>
+      ${p.page ? `<a class="more" href="${p.page}">View project →</a>` : ""}
     </article>`).join("");
 
-  // ====== Three-phase waves in the header ======
-  function wave(phase) {
-    let d = "";
-    for (let x = 0; x <= 960; x += 4) {
-      const y = 45 + 32 * Math.sin((x / 960) * 4 * Math.PI + phase);
-      d += (x === 0 ? "M" : "L") + x + " " + y.toFixed(1) + " ";
-    }
-    return d;
-  }
-  document.getElementById("pa").setAttribute("d", wave(0));
-  document.getElementById("pb").setAttribute("d", wave(-2 * Math.PI / 3));
-  document.getElementById("pc").setAttribute("d", wave(2 * Math.PI / 3));
 </script>
 </body>
 </html>

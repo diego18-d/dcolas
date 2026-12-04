@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electric machine characterisation · &lt;name&gt;</title>
+<script>(function(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}if(!t&&/^theme=(light|dark)$/.test(window.name))t=window.name.slice(6);if(t==="light")document.documentElement.setAttribute("data-theme","light")})()</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body style="--accent: var(--c)">
+
+<nav>
+  <div class="wrap">
+    <a href="index.html" class="logo"><span>&lt;</span>name<span>&gt;</span></a>
+    <ul>
+      <li class="dropdown" id="proj-dd">
+        <a href="index.html#projects">Projects</a>
+        <button type="button" aria-label="Show projects" aria-expanded="false">▼</button>
+        <div class="menu"><ul id="proj-menu"></ul></div>
+      </li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="p-hero">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html#projects">Projects</a> / Electric machine characterisation</div>
+    <h1 style="margin-top:28px">Electric machine characterisation</h1>
+  </div>
+</header>
+
+<section id="introduction">
+  <div class="wrap">
+    <h2>Introduction</h2>
+    <div class="prose">
+      <p>The goal of every motor controller is to drive the electric machine <strong>stably across all of its operating points</strong>.</p>
+      <p>Each type of machine needs its own testing methodology and parameter extraction, because the models and the parameters that matter are different. Pick a machine type below.</p>
+    </div>
+  </div>
+</section>
+
+<section id="machines">
+  <div class="wrap">
+    <h2>Machine types</h2>
+    <div class="grid">
+      <a class="card" href="pmsm.html" style="--accent:var(--c)">
+        <div class="num">01</div>
+        <h3>PMSM</h3>
+        <p>Permanent magnet synchronous machine.</p>
+        <div class="stack"><span>Mapping tests</span><span>Parameter extraction</span><span>Current trajectories</span></div>
+        <span class="more">View machine →</span>
+      </a>
+      <div class="card soon" style="--accent:var(--a)">
+        <div class="num">02</div>
+        <h3>ASM</h3>
+        <p>Asynchronous (induction) machine.</p>
+        <div class="badge-soon">coming soon</div>
+      </div>
+      <div class="card soon" style="--accent:var(--b)">
+        <div class="num">03</div>
+        <h3>SynRM</h3>
+        <p>Synchronous reluctance machine.</p>
+        <div class="badge-soon">coming soon</div>
+      </div>
+      <a class="card" href="esm.html" style="--accent:var(--c)">
+        <div class="num">04</div>
+        <h3>EESM</h3>
+        <p>Externally excited synchronous machine.</p>
+        <div class="stack"><span>Direct current characterisation</span><span>Parameter-based characterisation</span></div>
+        <span class="more">View machine →</span>
+      </a>
+    </div>
+    <p style="margin-top:40px"><a class="back" href="index.html#projects">← Back to all projects</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© 2026 &lt;name&gt; · Static HTML hosted on GitHub Pages</div>
+</footer>
+
+<script src="projects.js"></script>
+</body>
+</html>
