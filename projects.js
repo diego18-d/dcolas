@@ -8,10 +8,10 @@ const projects = [
     color: "var(--c)",
     description: "Testing methodology and parameter extraction for different types of electric machine.",
     subprojects: [
-      { name: "PMSM (permanent magnet)", link: "pmsm.html" },
+      { name: "PMSM (permanent magnet)", link: null }, // ready: link "pmsm.html" when published
       { name: "ASM (asynchronous)", link: null },
       { name: "SynRM (synchronous reluctance)", link: null },
-      { name: "EESM (externally excited)", link: "esm.html" }
+      { name: "EESM (externally excited)", link: null } // draft: link "esm.html" when published
     ],
     tech: ["PMSM", "ASM", "SynRM", "EESM"]
   },

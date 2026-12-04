@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Electric machine characterisation · &lt;name&gt;</title>
+<title>Electric machine characterisation · Tdm Drives</title>
 <script>(function(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}if(!t&&/^theme=(light|dark)$/.test(window.name))t=window.name.slice(6);if(t==="light")document.documentElement.setAttribute("data-theme","light")})()</script>
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -11,7 +11,7 @@
 
 <nav>
   <div class="wrap">
-    <a href="index.html" class="logo"><span>&lt;</span>name<span>&gt;</span></a>
+    <a href="index.html" class="logo">Drives home</a>
     <ul>
       <li class="dropdown" id="proj-dd">
         <a href="index.html#projects">Projects</a>
@@ -36,7 +36,7 @@
     <h2>Introduction</h2>
     <div class="prose">
       <p>The goal of every motor controller is to drive the electric machine <strong>stably across all of its operating points</strong>.</p>
-      <p>Each type of machine needs its own testing methodology and parameter extraction, because the models and the parameters that matter are different. Pick a machine type below.</p>
+      <p>Each type of machine needs its own testing methodology and parameter extraction, because the models and the parameters that matter are different. The pages for each machine type are being written.</p>
     </div>
   </div>
 </section>
@@ -45,13 +45,14 @@
   <div class="wrap">
     <h2>Machine types</h2>
     <div class="grid">
-      <a class="card" href="pmsm.html" style="--accent:var(--c)">
+      <!-- PMSM page is ready (pmsm.html): to publish it, turn this card back into <a class="card" href="pmsm.html"> with a "View machine →" link -->
+      <div class="card soon" style="--accent:var(--c)">
         <div class="num">01</div>
         <h3>PMSM</h3>
         <p>Permanent magnet synchronous machine.</p>
         <div class="stack"><span>Mapping tests</span><span>Parameter extraction</span><span>Current trajectories</span></div>
-        <span class="more">View machine →</span>
-      </a>
+        <div class="badge-soon">coming soon</div>
+      </div>
       <div class="card soon" style="--accent:var(--a)">
         <div class="num">02</div>
         <h3>ASM</h3>
@@ -64,20 +65,21 @@
         <p>Synchronous reluctance machine.</p>
         <div class="badge-soon">coming soon</div>
       </div>
-      <a class="card" href="esm.html" style="--accent:var(--c)">
+      <!-- EESM page is a draft (esm.html): to publish it, turn this card back into <a class="card" href="esm.html"> with a "View machine →" link -->
+      <div class="card soon" style="--accent:var(--c)">
         <div class="num">04</div>
         <h3>EESM</h3>
         <p>Externally excited synchronous machine.</p>
         <div class="stack"><span>Direct current characterisation</span><span>Parameter-based characterisation</span></div>
-        <span class="more">View machine →</span>
-      </a>
+        <div class="badge-soon">coming soon</div>
+      </div>
     </div>
     <p style="margin-top:40px"><a class="back" href="index.html#projects">← Back to all projects</a></p>
   </div>
 </section>
 
 <footer>
-  <div class="wrap">© 2026 &lt;name&gt; · Static HTML hosted on GitHub Pages</div>
+  <div class="wrap">© 2026 Tdm Drives · Static HTML hosted on GitHub Pages</div>
 </footer>
 
 <script src="projects.js"></script>
