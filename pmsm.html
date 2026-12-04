@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMSM · Electric machine characterisation · &lt;name&gt;</title>
+<script>(function(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}if(!t&&/^theme=(light|dark)$/.test(window.name))t=window.name.slice(6);if(t==="light")document.documentElement.setAttribute("data-theme","light")})()</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body style="--accent: var(--c)">
+
+<nav>
+  <div class="wrap">
+    <a href="index.html" class="logo"><span>&lt;</span>name<span>&gt;</span></a>
+    <ul>
+      <li class="dropdown" id="proj-dd">
+        <a href="index.html#projects">Projects</a>
+        <button type="button" aria-label="Show projects" aria-expanded="false">▼</button>
+        <div class="menu"><ul id="proj-menu"></ul></div>
+      </li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- DRAFT CONTENT: review and adapt the text below to your own work -->
+
+<header class="p-hero">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html#projects">Projects</a> / <a href="machine-characterisation.html">Electric machine characterisation</a> / PMSM</div>
+    <h1 style="margin-top:28px">Permanent magnet synchronous machine (PMSM)</h1>
+    <div class="toc">
+      <a href="#introduction">Introduction</a>
+      <a href="#mapping-tests">1 · Mapping tests</a>
+      <a href="#parameter-extraction">2 · Parameter extraction</a>
+      <a href="#current-trajectories">3 · Current trajectories</a>
+    </div>
+  </div>
+</header>
+
+<section id="introduction">
+  <div class="wrap">
+    <h2>Introduction</h2>
+    <div class="prose">
+      <p>The goal of every motor controller is to drive the electric machine <strong>stably across all of its operating points</strong>.</p>
+      <p>A permanent magnet synchronous machine does not behave the same way everywhere. Its behaviour changes with current and with temperature, and that makes its flux linkage and inductances vary across the operating range. A controller that ignores this works well at one point and loses performance at the next.</p>
+      <p>That is why two things have to be in place: <strong>a sound testing methodology</strong> and <strong>a reliable parameter extraction and mapping process</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="methodology">
+  <div class="wrap">
+    <h2>Methodology</h2>
+
+    <h4 id="mapping-tests">1 · Mapping tests: the testing methodology</h4>
+    <div class="prose">
+      <p>A PMSM has only <strong>two degrees of freedom to control: the currents i<sub>d</sub> and i<sub>q</sub></strong>. That makes the first mapping test simple in concept. To learn the machine's parameters, it is enough to drive it at a constant speed and a constant voltage while sweeping those two currents.</p>
+      <p>At every operating point of the sweep, the <strong>phase voltages and currents are measured</strong>. These measurements are the raw data for the parameter extraction that follows.</p>
+      <p><strong>Torque and power factor</strong> are not needed for the extraction itself, but they are always nice to have: measured at the same points, they give a way to check later whether the parameter extraction was calculated correctly.</p>
+      <p>One point needs care: <strong>do not push too deep into the d axis</strong>. Heat in the rotor can give unpleasant surprises, because the magnets change with temperature and cannot be measured directly during the test.</p>
+    </div>
+
+    <figure class="fig">
+      <img class="theme-dark" src="pmsm-isolines-pu.png" alt="Current, torque and voltage isolines in the id-iq plane, in per unit, with the tested points">
+      <img class="theme-light" src="pmsm-isolines-pu-light.png" alt="Current, torque and voltage isolines in the id-iq plane, in per unit, with the tested points">
+      <figcaption>Current (green), torque (red) and voltage (blue) isolines in the id–iq plane, with the tested points. Illustrative data, in per unit.</figcaption>
+    </figure>
+
+    <div class="strategies" style="margin-top:28px">
+      <div class="strategy"><b>Two degrees of freedom</b>Only i<sub>d</sub> and i<sub>q</sub> are swept</div>
+      <div class="strategy"><b>Constant speed and voltage</b>Both are held fixed during the whole mapping</div>
+      <div class="strategy"><b>Measure at every point</b>Phase voltages and currents for the extraction; torque and power factor as a later check</div>
+      <div class="strategy"><b>Watch the d axis</b>Limit how deep the sweep goes, because rotor heating can distort the results</div>
+    </div>
+
+    <h4 id="parameter-extraction" style="margin-top:56px">2 · Parameter extraction</h4>
+    <div class="prose">
+      <p>This step is <strong>mainly computation</strong>. Starting from the measured phase voltages and currents, the parameters needed for the i<sub>d</sub>–i<sub>q</sub> mapping are obtained.</p>
+      <p>Those parameters can be expressed in two ways: as the <strong>flux linkages of the two axes</strong>, ψ<sub>d</sub> and ψ<sub>q</sub>, or as the <strong>inductances</strong> L<sub>d</sub> and L<sub>q</sub> together with the <strong>rotor flux linkage</strong>.</p>
+      <p>The formulas are <strong>straightforward from the voltages and currents</strong>. From them, both the flux linkages and the inductances of the two axes can be calculated.</p>
+      <p>Depending on where the tests are run, these calculations can then be <strong>cross-checked against the measured torque, the power factor</strong> and other measured variables.</p>
+    </div>
+
+    <div class="strategies" style="margin-top:28px">
+      <div class="strategy"><b>Flux linkages</b>ψ<sub>d</sub> and ψ<sub>q</sub>, one for each axis</div>
+      <div class="strategy"><b>Or inductances</b>L<sub>d</sub> and L<sub>q</sub>, one for each axis</div>
+      <div class="strategy"><b>Rotor flux linkage</b>Needed together with the inductances</div>
+    </div>
+
+    <h4 id="current-trajectories" style="margin-top:56px">3 · Current trajectories</h4>
+    <div class="prose">
+      <p>Once the parameters are extracted, the next step is to calculate the <strong>i<sub>d</sub> and i<sub>q</sub> trajectories</strong> as a function of the torque requested and the speed the machine is running at. Two types of trajectory are calculated: the <strong>MTPA–MTPV trajectory</strong> and the <strong>maximum efficiency trajectory</strong>.</p>
+    </div>
+
+    <h5 class="sub2">3.1 · MTPA–MTPV trajectory</h5>
+    <div class="prose">
+      <p>There are different approaches, but the most typical one for a PMSM is <strong>MTPA</strong>. The trajectory then follows these lines in order:</p>
+    </div>
+
+    <ol class="steps" style="margin-top:20px">
+      <li><div><b>MTPA line</b>Maximum torque per ampere, the most typical approach for a PMSM.</div></li>
+      <li><div><b>Maximum stator current line</b>Here the field already starts to be weakened somewhat.</div></li>
+      <li><div><b>MTPV line</b>Maximum torque per volt, followed until the short-circuit current is reached.</div></li>
+    </ol>
+
+    <figure class="fig">
+      <!-- To use your picture: save it in this folder as pmsm-trajectories.png and replace the placeholder div below with
+           <img src="pmsm-trajectories.png" alt="MTPA, maximum stator current and MTPV trajectories in the id-iq plane"> -->
+      <div class="figure">[ Picture placeholder: MTPA, maximum stator current and MTPV trajectories in the id–iq plane ]</div>
+      <figcaption>Current trajectories in the id–iq plane: MTPA, maximum stator current and MTPV lines.</figcaption>
+    </figure>
+
+    <h5 class="sub2">3.2 · Maximum efficiency trajectory</h5>
+    <div class="prose">
+      <p>The second type does not minimise the current. For each torque and speed point, it selects the i<sub>d</sub> and i<sub>q</sub> that give the <strong>lowest total losses</strong>. This requires a loss map, which can be built from the same measurements, including the measured torque.</p>
+      <p>How this trajectory compares with the MTPA–MTPV one will be added together with the measured data.</p>
+    </div>
+
+    <div class="prose" style="margin-top:36px">
+      <p>These trajectories are calculated, and turned into look-up tables, with my <a href="index.html#project-4">owned calibration and simulation tool</a>.</p>
+    </div>
+
+    <p style="margin-top:40px"><a class="back" href="machine-characterisation.html">← Back to electric machine characterisation</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© 2026 &lt;name&gt; · Static HTML hosted on GitHub Pages</div>
+</footer>
+
+<script src="projects.js"></script>
+</body>
+</html>

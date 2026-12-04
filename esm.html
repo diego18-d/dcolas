@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EESM · Electric machine characterisation · &lt;name&gt;</title>
+<script>(function(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}if(!t&&/^theme=(light|dark)$/.test(window.name))t=window.name.slice(6);if(t==="light")document.documentElement.setAttribute("data-theme","light")})()</script>
+<link rel="stylesheet" href="styles.css">
+<style>
+.p3d { position: relative; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+.p3d canvas { display: block; width: 100%; height: 520px; cursor: grab; touch-action: none; }
+.p3d canvas.drag { cursor: grabbing; }
+.p3d-legend { border-top: 1px solid var(--line); padding-bottom: 12px !important; display: flex; gap: 6px; flex-wrap: wrap; padding: 12px 12px 0; }
+.p3d-legend button { font-family: var(--mono); font-size: 11px; color: var(--text); background: var(--nav-bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.p3d-legend button i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--dot); }
+.p3d-legend button.off { opacity: .35; }
+.p3d-hint { position: absolute; top: 12px; right: 14px; font-family: var(--mono); font-size: 11px; color: var(--muted); pointer-events: none; }
+@media (max-width: 640px) { .p3d canvas { height: 380px; } .p3d-hint { display: none; } }
+.iso-ctl { display: flex; align-items: center; gap: 12px; padding: 0 16px 12px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.iso-ctl input { flex: 1; accent-color: var(--a); }
+.iso-ctl output { min-width: 64px; text-align: right; color: var(--text); }
+.iso-leg { border-top: 1px solid var(--line); }
+.iso-leg span { font-family: var(--mono); font-size: 11px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; }
+.iso-leg i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--dot); }
+#iso-canvas { cursor: default; height: 460px; }
+@media (max-width: 640px) { #iso-canvas { height: 340px; } }
+.cnt { border-top: 1px solid var(--line); padding-top: 12px; }
+.cnt-bars { display: flex; align-items: flex-end; gap: 6px; height: 96px; padding: 0 16px; }
+.cnt-bars div { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+.cnt-bars span { width: 100%; background: var(--b); border-radius: 3px 3px 0 0; opacity: .85; }
+.cnt-bars em { font-style: normal; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 4px; }
+.cnt-total { padding: 10px 16px 14px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.cnt-total b { color: var(--text); }
+.iso-ctl { padding-top: 4px; }
+.fig-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 28px; }
+.fig-pair .fig { margin: 0; }
+.fig-pair img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; display: block; }
+@media (max-width: 760px) { .fig-pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body style="--accent: var(--c)">
+
+<nav>
+  <div class="wrap">
+    <a href="index.html" class="logo"><span>&lt;</span>name<span>&gt;</span></a>
+    <ul>
+      <li class="dropdown" id="proj-dd">
+        <a href="index.html#projects">Projects</a>
+        <button type="button" aria-label="Show projects" aria-expanded="false">▼</button>
+        <div class="menu"><ul id="proj-menu"></ul></div>
+      </li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- DRAFT SKETCH: review and adapt the text below to your own work -->
+
+<header class="p-hero">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html#projects">Projects</a> / <a href="machine-characterisation.html">Electric machine characterisation</a> / EESM</div>
+    <h1 style="margin-top:28px">Externally excited synchronous machine (EESM)</h1>
+    <div class="toc">
+      <a href="#introduction">Introduction</a>
+      <a href="#direct-characterisation">1 · Direct current characterisation</a>
+      <a href="#parameter-characterisation">2 · Parameter-based characterisation</a>
+      <a href="#isolines">Isolines in the id&ndash;iq plane</a>
+    </div>
+  </div>
+</header>
+
+<section id="introduction">
+  <div class="wrap">
+    <h2>Introduction</h2>
+    <div class="prose">
+      <p>Besides the currents i<sub>d</sub> and i<sub>q</sub>, an externally excited synchronous machine has a <strong>third degree of freedom: the rotor current</strong>. The controller has one more variable to command, and the characterisation has one more dimension to cover.</p>
+      <p>I have worked with this type of machine in two different ways: <strong>characterising the currents directly</strong>, without knowing the machine parameters, and <strong>characterising the parameters first</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="approaches">
+  <div class="wrap">
+    <h2>Approaches</h2>
+
+    <h4 id="direct-characterisation">1 · Direct current characterisation</h4>
+    <div class="prose">
+      <p>In the first project, the machine was characterised <strong>without knowing its parameters</strong>. It was not a parameter characterisation: the currents were characterised directly against torque and power factor, skipping the intermediate step of calculating the parameters.</p>
+      <p>The starting point is a <strong>blank sheet</strong>. At a low speed point, the d and q currents are swept with the <strong>rotor current held fixed</strong>. The same i<sub>d</sub>&ndash;i<sub>q</sub> sweep is then repeated at the <strong>same speed with another rotor current</strong>, and so on until the rotor current range is covered. The whole procedure is then repeated at <strong>every speed point</strong>.</p>
+      <p>As the speed goes up, <strong>points are progressively discarded</strong> from the sweeps of the following speed points. Two kinds of points are typically discarded:</p>
+      <ul style="margin:0 0 1.1em 1.2em;padding:0;line-height:1.7">
+        <li style="margin-bottom:8px">Points with <strong>low rotor flux and strong d-axis flux weakening</strong>: with too much weakening, the machine can <strong>lose synchronism</strong>.</li>
+        <li style="margin-bottom:0">At high speed, points with <strong>high rotor current and little flux weakening</strong>: the voltage <strong>exceeds the maximum voltage</strong>.</li>
+      </ul>
+      <p>With no model to rely on, the current sweeps have to be large, covering the <strong>full range of i<sub>d</sub>, i<sub>q</sub> and rotor current</strong>. The finer the current steps, the longer the test: the result was a <strong>very long test time</strong>.</p>
+      <p>The advantage is that, at every speed point, <strong>all the current combinations have been measured</strong>. The ideal torque points can then be chosen freely according to <strong>efficiency, power factor or minimum copper losses</strong>.</p>
+    </div>
+
+    <figure class="fig">
+      <!-- To use your picture: save it in this folder (e.g. esm-direct.png) and replace the placeholder div below with <img src="esm-direct.png" alt="..."> -->
+      <div class="figure">[ Picture placeholder: torque and power factor over the tested id, iq and rotor current points ]</div>
+      <figcaption>Torque and power factor measured over the full i<sub>d</sub>, i<sub>q</sub> and rotor current ranges.</figcaption>
+    </figure>
+
+    <div class="strategies" style="margin-top:28px">
+      <div class="strategy"><b>Sweep per speed</b>i<sub>d</sub>&ndash;i<sub>q</sub> sweep for each rotor current, repeated at every speed point</div>
+      <div class="strategy"><b>Points discarded</b>Loss of synchronism or voltage above the maximum rule out points at higher speeds</div>
+      <div class="strategy"><b>Long test time</b>Large sweeps with fine current steps take very long</div>
+      <div class="strategy"><b>Free choice</b>Torque points selected by efficiency, power factor or copper losses</div>
+    </div>
+
+    <figure class="fig" style="margin-top:28px">
+      <div class="p3d" id="p3d-a">
+        <canvas id="p3d-a-canvas" aria-label="Interactive 3D view of the id, iq and rotor current points tested at a low speed"></canvas>
+        <div class="p3d-hint">Drag to rotate · scroll to zoom · double-click to reset</div>
+        <div class="cnt">
+          <div class="iso-ctl">
+            <label for="cnt-n">Speed points</label>
+            <input type="range" id="cnt-n" min="1" max="10" value="4">
+            <output id="cnt-out">4</output>
+          </div>
+          <div class="cnt-bars" id="cnt-bars"></div>
+          <div class="cnt-total" id="cnt-total"></div>
+        </div>
+      </div>
+      <figcaption>Points tested at a low speed (0.1 pu) over i<sub>d</sub>, i<sub>q</sub> and rotor current (i<sub>r</sub>), and how the number of points grows with the number of speed points. Illustrative per-unit data: 11 &times; 11 current steps in the i<sub>d</sub>&ndash;i<sub>q</sub> plane and 6 rotor current levels.</figcaption>
+    </figure>
+
+    <figure class="fig" style="margin-top:28px">
+      <div class="p3d" id="p3d">
+        <canvas id="p3d-canvas" aria-label="Interactive 3D point cloud of the id, iq and rotor current sweeps"></canvas>
+        <div class="p3d-legend" id="p3d-legend"></div>
+        <div class="p3d-hint">Drag to rotate · scroll to zoom · double-click to reset</div>
+      </div>
+      <figcaption>3D view of the i<sub>d</sub>, i<sub>q</sub> and rotor current (i<sub>r</sub>) sweeps, each point coloured by the highest speed point at which it was still measured. Illustrative per-unit data. Click a speed to show or hide its points.</figcaption>
+    </figure>
+
+    <h4 id="parameter-characterisation" style="margin-top:56px">2 · Parameter-based characterisation</h4>
+    <div class="prose">
+      <p>In the second project, the characterisation went through the <strong>parameters</strong>. The rotor current and the d and q currents are <strong>not swept together</strong>: they are measured in two separate tests, in this order:</p>
+    </div>
+
+    <ol class="steps" style="margin-top:20px">
+      <li><div><b>Rotor current sweep</b>A sweep of the rotor current alone, at an intermediate speed close to, but below, the base speed. The back-EMF gives the dependence of the rotor flux on the rotor current.</div></li>
+      <li><div><b>i<sub>d</sub>&ndash;i<sub>q</sub> sweep</b>A sweep of i<sub>d</sub> and i<sub>q</sub> at one rotor current and at a speed that guarantees the voltage does not saturate at any point of the sweep. The two axes depend partly on each other through the d and q voltages, so they are swept together.</div></li>
+    </ol>
+
+    <div class="fig-pair">
+      <figure class="fig">
+        <img class="theme-dark" src="esm-rotor-bemf.png" alt="Back-EMF against rotor current at a speed below the base speed">
+        <img class="theme-light" src="esm-rotor-bemf-light.png" alt="Back-EMF against rotor current at a speed below the base speed">
+        <figcaption>Rotor current sweep: back-EMF against rotor current. Illustrative data, in per unit.</figcaption>
+      </figure>
+      <figure class="fig">
+        <img class="theme-dark" src="esm-idiq-sweep.png" alt="Points tested in the id-iq plane at one rotor current, with current, torque and voltage isolines">
+        <img class="theme-light" src="esm-idiq-sweep-light.png" alt="Points tested in the id-iq plane at one rotor current, with current, torque and voltage isolines">
+        <figcaption>i<sub>d</sub>&ndash;i<sub>q</sub> sweep at one rotor current and a speed without voltage saturation. Illustrative data, in per unit.</figcaption>
+      </figure>
+    </div>
+
+  </div>
+</section>
+
+<section id="isolines">
+  <div class="wrap">
+    <h2>Isolines in the i<sub>d</sub>&ndash;i<sub>q</sub> plane</h2>
+    <div class="prose">
+      <p>The torque, voltage and current isolines in the i<sub>d</sub>&ndash;i<sub>q</sub> plane are <strong>common to both approaches</strong>. Move the slider to see how they change with the rotor current.</p>
+    </div>
+
+    <figure class="fig" style="margin-top:20px">
+      <div class="p3d" id="iso">
+        <canvas id="iso-canvas" aria-label="Torque, voltage and current limit isolines in the id-iq plane for a selectable rotor current"></canvas>
+        <div class="iso-ctl">
+          <label for="iso-ir">Rotor current</label>
+          <input type="range" id="iso-ir" min="0" max="100" value="50">
+          <output id="iso-out">0.50 pu</output>
+        </div>
+        <div class="p3d-legend iso-leg">
+          <span><i style="--dot:var(--a)"></i>Torque</span>
+          <span><i style="--dot:var(--b)"></i>Voltage (0.8 pu speed)</span>
+          <span><i style="--dot:var(--c)"></i>Current limit</span>
+          <span><i style="--dot:var(--red)"></i>Above maximum voltage</span>
+        </div>
+      </div>
+      <figcaption>Torque, voltage and current isolines in the i<sub>d</sub>&ndash;i<sub>q</sub> plane for a selectable rotor current. Illustrative per-unit data.</figcaption>
+    </figure>
+
+    <p style="margin-top:40px"><a class="back" href="machine-characterisation.html">← Back to electric machine characterisation</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© 2026 &lt;name&gt; · Static HTML hosted on GitHub Pages</div>
+</footer>
+
+<script src="projects.js"></script>
+<script>
+/* Illustrative per-unit data (invented model). Interactive 3D point cloud used by two figures. */
+function feasible(id, iq, ir, s) {
+  var psid = 0.1 + 1.6 * ir + 0.7 * id, psiq = 1.2 * iq;
+  if (s * Math.hypot(psid, psiq) > 1) return false;       /* voltage above the maximum */
+  if (s >= 0.4 && ir < 0.4 && id < -0.5) return false;     /* low rotor flux and strong weakening */
+  return true;
+}
+function gridPoints(cb) {
+  var N = 10;
+  for (var a = 0; a <= N; a++) for (var b = 0; b <= N; b++) {
+    var id = -a / N, iq = b / N;
+    if (Math.hypot(id, iq) > 1) continue;
+    for (var c = 0; c <= 5; c++) cb(id, iq, c / 5);
+  }
+}
+function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+function Cloud3D(o) {
+  var canvas = o.canvas, ctx = canvas.getContext("2d"), pts = o.pts;
+  var colors = o.pal.dark;
+  function theme() { colors = document.documentElement.getAttribute("data-theme") === "light" ? o.pal.light : o.pal.dark; }
+  theme();
+  var visible = o.pal.dark.map(function () { return true; });
+  var legend = o.legend || null;
+  if (legend) o.labels.forEach(function (txt, i) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.style.setProperty("--dot", colors[i]);
+    btn.innerHTML = "<i></i>" + txt;
+    btn.onclick = function () { visible[i] = !visible[i]; btn.classList.toggle("off", !visible[i]); draw(); };
+    legend.appendChild(btn);
+  });
+  var DEF = { yaw: -0.75, pitch: 0.45, zoom: 1 };
+  var yaw = DEF.yaw, pitch = DEF.pitch, zoom = DEF.zoom, W = 0, H = 0, dpr = 1;
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    var r = canvas.getBoundingClientRect(); W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    draw();
+  }
+  function project(x, y, z) {
+    var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    var x1 = x * cy - y * sy, y1 = x * sy + y * cy;
+    var y2 = y1 * cp - z * sp, z2 = y1 * sp + z * cp;
+    var f = 1 / (1 - y2 * 0.18);
+    var sc = Math.min(W * 0.72, H * 0.95) * 0.62 * zoom;
+    return { X: W / 2 + x1 * sc * f, Y: H / 2 + 8 - z2 * sc * f, d: y2, f: f };
+  }
+  function line(a, b, col, w) {
+    var p = project(a[0], a[1], a[2]), q = project(b[0], b[1], b[2]);
+    ctx.strokeStyle = col; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(p.X, p.Y); ctx.lineTo(q.X, q.Y); ctx.stroke();
+  }
+  function label(txt, p, col, dx, dy) { ctx.fillStyle = col; ctx.fillText(txt, p.X + (dx || 0), p.Y + (dy || 0)); }
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = "12px ui-monospace, Menlo, Consolas, monospace";
+    ctx.textAlign = "center";
+    var h = 0.5, g = css("--line"), muted = css("--muted");
+    var c = [[-h,-h,-h],[h,-h,-h],[h,h,-h],[-h,h,-h],[-h,-h,h],[h,-h,h],[h,h,h],[-h,h,h]];
+    [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(function (e) { line(c[e[0]], c[e[1]], g, 1); });
+    label("id (pu)", project(0, -h - 0.12, -h), muted, 0, 14);
+    label("-1", project(-h, -h - 0.06, -h), muted, 0, 14);
+    label("0", project(h, -h - 0.06, -h), muted, 0, 14);
+    label("iq (pu)", project(h + 0.12, 0, -h), muted, 14, 14);
+    label("0", project(h + 0.06, -h, -h), muted, 10, 12);
+    label("1", project(h + 0.06, h, -h), muted, 10, 12);
+    ctx.textAlign = "right"; label("ir (pu)", project(-h, -h, 0), muted, -10, 0); ctx.textAlign = "center";
+    label("0", project(-h, -h, -h), muted, -12, 4);
+    label("1", project(-h, -h, h), muted, -12, 4);
+    var list = [];
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      if (!visible[p.s]) continue;
+      list.push({ q: project(p.x, p.y, p.z), s: p.s });
+    }
+    list.sort(function (a, b) { return b.q.d - a.q.d; });
+    for (var k = 0; k < list.length; k++) {
+      var it = list[k], r = 2.3 * it.q.f * (0.8 + zoom * 0.2);
+      ctx.globalAlpha = Math.max(0.35, Math.min(1, 0.85 - it.q.d * 0.5));
+      ctx.fillStyle = colors[it.s];
+      ctx.beginPath(); ctx.arc(it.q.X, it.q.Y, r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  var down = false, lx = 0, ly = 0;
+  canvas.addEventListener("pointerdown", function (e) { down = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); canvas.classList.add("drag"); });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!down) return;
+    yaw += (e.clientX - lx) * 0.008;
+    pitch = Math.max(-1.45, Math.min(1.45, pitch + (e.clientY - ly) * 0.008));
+    lx = e.clientX; ly = e.clientY; draw();
+  });
+  function up() { down = false; canvas.classList.remove("drag"); }
+  canvas.addEventListener("pointerup", up);
+  canvas.addEventListener("pointercancel", up);
+  canvas.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    zoom = Math.max(0.6, Math.min(2.5, zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); draw();
+  }, { passive: false });
+  canvas.addEventListener("dblclick", function () { yaw = DEF.yaw; pitch = DEF.pitch; zoom = DEF.zoom; draw(); });
+  window.addEventListener("resize", resize);
+  window.addEventListener("themechange", function () {
+    theme();
+    if (legend) legend.querySelectorAll("button").forEach(function (b, i) { b.style.setProperty("--dot", colors[i]); });
+    draw();
+  });
+  resize();
+}
+
+/* Approach 2 figure: every point coloured by the highest speed point at which it is still measured */
+(function () {
+  var canvas = document.getElementById("p3d-canvas");
+  if (!canvas) return;
+  var speeds = [0.2, 0.4, 0.6, 0.8, 1.0], pts = [];
+  gridPoints(function (id, iq, ir) {
+    var last = -1;
+    speeds.forEach(function (s, si) { if (feasible(id, iq, ir, s) && last === si - 1) last = si; });
+    if (last >= 0) pts.push({ x: id + 0.5, y: iq - 0.5, z: ir - 0.5, s: last });
+  });
+  Cloud3D({
+    canvas: canvas, pts: pts, legend: document.getElementById("p3d-legend"),
+    labels: speeds.map(function (s) { return "up to " + s.toFixed(1) + " pu"; }),
+    pal: { dark: ["#4fb3bf", "#7fc3a6", "#c9c27a", "#f2a541", "#e8705a"], light: ["#1f8a99", "#3d9b78", "#a8962a", "#d9820f", "#c9472f"] }
+  });
+})();
+
+/* Approach 1 figure: all points at a low speed, and how many points N speed points need */
+(function () {
+  var canvas = document.getElementById("p3d-a-canvas");
+  if (!canvas) return;
+  var pts = [], counts = [];
+  gridPoints(function (id, iq, ir) { pts.push({ x: id + 0.5, y: iq - 0.5, z: ir - 0.5, s: 0 }); });
+  for (var i = 1; i <= 10; i++) {
+    var n = 0;
+    gridPoints(function (id, iq, ir) { if (feasible(id, iq, ir, i / 10)) n++; });
+    counts.push(n);
+  }
+  Cloud3D({ canvas: canvas, pts: pts, pal: { dark: ["#4fb3bf"], light: ["#1f8a99"] } });
+  var slider = document.getElementById("cnt-n"), out = document.getElementById("cnt-out");
+  var bars = document.getElementById("cnt-bars"), total = document.getElementById("cnt-total");
+  function fmt(x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function render() {
+    var n = +slider.value, sum = 0, html = "";
+    out.textContent = n;
+    for (var k = 0; k < n; k++) {
+      sum += counts[k];
+      html += '<div title="' + fmt(counts[k]) + ' points"><span style="height:' + Math.round(counts[k] / counts[0] * 74) + 'px"></span><em>' + ((k + 1) / 10).toFixed(1) + '</em></div>';
+    }
+    bars.innerHTML = html;
+    total.innerHTML = "<b>" + fmt(counts[0]) + "</b> points at the first speed point (0.1 pu) &middot; <b>" + fmt(sum) + "</b> points for " + n + " speed point" + (n > 1 ? "s" : "");
+  }
+  slider.addEventListener("input", render);
+  render();
+})();
+</script>
+<script>
+/* Illustrative per-unit isolines (invented model) in the id-iq plane for a selectable rotor current. */
+(function () {
+  var canvas = document.getElementById("iso-canvas");
+  if (!canvas) return;
+  var ctx = canvas.getContext("2d");
+  var slider = document.getElementById("iso-ir"), out = document.getElementById("iso-out");
+  var SPEED = 0.8, M = 100;
+  function psi(id, iq, ir) { return [0.1 + 1.6 * ir + 0.7 * id, 1.2 * iq]; }
+  function torque(id, iq, ir) { var p = psi(id, iq, ir); return p[0] * iq - p[1] * id; }
+  function volt(id, iq, ir) { var p = psi(id, iq, ir); return SPEED * Math.hypot(p[0], p[1]); }
+  var TMAX = 0;
+  for (var a = 0; a <= 60; a++) for (var b = 0; b <= 60; b++) {
+    var id = -a / 60, iq = b / 60;
+    if (Math.hypot(id, iq) <= 1) TMAX = Math.max(TMAX, torque(id, iq, 1));
+  }
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  var CA, CB, CC, CR, CP, CL, CM;
+  var W = 0, H = 0, dpr = 1, L = 54, R = 16, T = 16, B = 46, S = 0, X0 = 0, Y0 = 0;
+  function px(id) { return X0 + (id + 1) * S; }
+  function py(iq) { return Y0 + S - iq * S; }
+
+  function grid(f, ir) {
+    var g = [];
+    for (var j = 0; j <= M; j++) { g[j] = []; for (var i = 0; i <= M; i++) g[j][i] = f(-1 + i / M, j / M, ir); }
+    return g;
+  }
+  var EDGES = [[],[[3,0]],[[0,1]],[[3,1]],[[1,2]],[[3,0],[1,2]],[[0,2]],[[3,2]],[[2,3]],[[0,2]],[[0,1],[2,3]],[[1,2]],[[1,3]],[[0,1]],[[3,0]],[]];
+  function segments(g, lvl) {
+    var segs = [];
+    for (var j = 0; j < M; j++) for (var i = 0; i < M; i++) {
+      var f0 = g[j][i], f1 = g[j][i + 1], f2 = g[j + 1][i + 1], f3 = g[j + 1][i];
+      var idx = (f0 > lvl ? 1 : 0) + (f1 > lvl ? 2 : 0) + (f2 > lvl ? 4 : 0) + (f3 > lvl ? 8 : 0);
+      var x0 = -1 + i / M, x1 = -1 + (i + 1) / M, y0 = j / M, y1 = (j + 1) / M;
+      function pt(e) {
+        var t;
+        if (e === 0) { t = (lvl - f0) / (f1 - f0); return [x0 + t * (x1 - x0), y0]; }
+        if (e === 1) { t = (lvl - f1) / (f2 - f1); return [x1, y0 + t * (y1 - y0)]; }
+        if (e === 2) { t = (lvl - f3) / (f2 - f3); return [x0 + t * (x1 - x0), y1]; }
+        t = (lvl - f0) / (f3 - f0); return [x0, y0 + t * (y1 - y0)];
+      }
+      EDGES[idx].forEach(function (pr) { segs.push([pt(pr[0]), pt(pr[1])]); });
+    }
+    return segs;
+  }
+  function stroke(segs, col, w, dash, alpha) {
+    ctx.globalAlpha = alpha || 1; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []);
+    ctx.beginPath();
+    segs.forEach(function (s) { ctx.moveTo(px(s[0][0]), py(s[0][1])); ctx.lineTo(px(s[1][0]), py(s[1][1])); });
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+  function labelAt(segs, txt, col, pick) {
+    var best = null;
+    segs.forEach(function (s) {
+      var mx = (s[0][0] + s[1][0]) / 2, my = (s[0][1] + s[1][1]) / 2;
+      if (Math.hypot(mx, my) > 0.97) return;
+      var sc = pick(mx, my);
+      if (best === null || sc > best.sc) best = { sc: sc, x: mx, y: my };
+    });
+    if (!best) return;
+    ctx.fillStyle = CP; var w = ctx.measureText(txt).width + 6;
+    ctx.fillRect(px(best.x) - w / 2, py(best.y) - 7, w, 14);
+    ctx.fillStyle = col; ctx.fillText(txt, px(best.x), py(best.y) + 4);
+  }
+
+  function draw() {
+    var ir = slider.value / 100;
+    CA = css("--a"); CB = css("--b"); CC = css("--c"); CR = css("--red"); CP = css("--panel"); CL = css("--line"); CM = css("--muted");
+    out.textContent = ir.toFixed(2) + " pu";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = "11px ui-monospace, Menlo, Consolas, monospace";
+    ctx.textAlign = "center";
+    /* plot frame and grid */
+    ctx.strokeStyle = CL; ctx.lineWidth = 1;
+    ctx.strokeRect(X0, Y0, S, S);
+    ctx.fillStyle = CM;
+    for (var k = 0; k <= 4; k++) {
+      var v = k / 4;
+      ctx.beginPath(); ctx.moveTo(px(-1 + v), Y0); ctx.lineTo(px(-1 + v), Y0 + S); ctx.moveTo(X0, py(v)); ctx.lineTo(X0 + S, py(v)); ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.fillText((-1 + v).toFixed(2), px(-1 + v), Y0 + S + 16);
+      ctx.textAlign = "right"; ctx.fillText(v.toFixed(2), X0 - 8, py(v) + 4); ctx.textAlign = "center";
+    }
+    ctx.fillText("id (pu)", X0 + S / 2, Y0 + S + 34);
+    ctx.save(); ctx.translate(14, Y0 + S / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("iq (pu)", 0, 0); ctx.restore();
+
+    /* clip to the current limit */
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(px(0), py(0)); ctx.arc(px(0), py(0), S, Math.PI, 1.5 * Math.PI); ctx.closePath(); ctx.clip();
+    var gv = grid(volt, ir), gt = grid(torque, ir);
+    /* area above maximum voltage */
+    ctx.fillStyle = CR; ctx.globalAlpha = 0.12;
+    ctx.beginPath();
+    for (var j = 0; j < M; j++) for (var i = 0; i < M; i++)
+      if (gv[j][i] > 1) ctx.rect(Math.floor(px(-1 + i / M)), Math.floor(py((j + 1) / M)), Math.ceil(S / M) + 1, Math.ceil(S / M) + 1);
+    ctx.fill(); ctx.globalAlpha = 1;
+    for (var l = 0.4; l < 1.0; l += 0.2) stroke(segments(gv, l), CB, 1, [4, 4], 0.8);
+    stroke(segments(gv, 1.0), CB, 2.2);
+    for (var q = 0.1; q <= 0.91; q += 0.1) {
+      var sg = segments(gt, q * TMAX);
+      stroke(sg, CA, 1.2);
+    }
+    ctx.restore();
+    for (var q2 = 0.2; q2 <= 0.81; q2 += 0.2) labelAt(segments(gt, q2 * TMAX), q2.toFixed(1), CA, function (x, y) { return y - Math.abs(x + 0.55) * 0.6; });
+    /* current limit arc */
+    ctx.strokeStyle = CC; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px(0), py(0), S, Math.PI, 1.5 * Math.PI); ctx.stroke();
+    ctx.fillStyle = CC; ctx.textAlign = "left"; ctx.fillText("Imax", px(-0.72) - 30, py(0.72) - 8); ctx.textAlign = "center";
+  }
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    var r = canvas.getBoundingClientRect(); W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    S = Math.min(W - L - R, H - T - B); X0 = L + (W - L - R - S) / 2; Y0 = T;
+    draw();
+  }
+  slider.addEventListener("input", draw);
+  window.addEventListener("themechange", draw);
+  window.addEventListener("resize", resize);
+  resize();
+})();
+</script>
+</body>
+</html>
